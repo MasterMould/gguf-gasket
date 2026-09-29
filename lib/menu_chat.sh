@@ -191,7 +191,7 @@ chat_mode() {
         -c "$context_size" \
         -m "$model" \
         -ngl "$ngl" \
-        -cnv --prio 2 \
+    #    -cnv --prio 2 \
         2>"$stderr_log" \
         || chat_exit=$?
 
