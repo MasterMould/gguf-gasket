@@ -19,7 +19,8 @@ var knownParams = []ParamMeta{
 	{Key: "batch-size", Label: "Batch Size", Description: "Prompt processing batch size.", Type: "number", Min: "1", Max: "4096", Step: "1"},
 	{Key: "ubatch-size", Label: "Micro-batch Size", Description: "Physical max batch size.", Type: "number", Min: "1", Max: "4096", Step: "1"},
 	// ── GPU ──
-	{Key: "n-gpu-layers", Label: "GPU Layers", Description: "Layers offloaded to GPU. 0=CPU only, -1=all.", Type: "number", Min: "-1", Max: "200", Step: "1"},
+	{Key: "n-gpu-layers", Label: "GPU Layers", Description: "Layers offloaded to GPU. Accepts a number, auto, or all.", Type: "text"},
+	{Key: "device", Label: "Compute Device", Description: "Device name from llama-server --list-devices, such as Vulkan1 or SYCL0.", Type: "text"},
 	{Key: "main-gpu", Label: "Main GPU", Description: "Primary GPU index for multi-GPU.", Type: "number", Min: "0", Max: "16", Step: "1"},
 	{Key: "tensor-split", Label: "Tensor Split", Description: "Comma-separated GPU split ratios.", Type: "text"},
 	// ── CPU ──
@@ -50,7 +51,11 @@ var knownParams = []ParamMeta{
 	// ── Features ──
 	{Key: "embedding", Label: "Embedding Mode", Description: "Enable embedding endpoint.", Type: "bool"},
 	{Key: "reranking", Label: "Reranking", Description: "Enable reranking endpoint.", Type: "bool"},
-	{Key: "flash-attn", Label: "Flash Attention", Description: "Enable Flash Attention (SYCL/CUDA).", Type: "bool"},
+	{Key: "flash-attn", Label: "Flash Attention", Description: "Enable Flash Attention when supported by this model and backend.", Type: "bool"},
+	{Key: "jinja", Label: "Jinja Chat Template", Description: "Use the Jinja chat-template engine.", Type: "bool"},
+	{Key: "model-draft", Label: "Speculative Draft Model", Description: "Compatible draft GGUF for speculative decoding.", Type: "path"},
+	{Key: "spec-type", Label: "Speculative Method", Description: "Draft decoding method, such as draft-dflash.", Type: "text"},
+	{Key: "spec-draft-n-max", Label: "Draft Tokens per Step", Description: "Maximum speculative tokens per draft step.", Type: "number", Min: "1", Max: "64", Step: "1"},
 	{Key: "no-mmap", Label: "No Memory Map", Description: "Disable memory-mapped loading.", Type: "bool"},
 	{Key: "mlock", Label: "Memory Lock", Description: "Lock model in RAM (prevents swapping).", Type: "bool"},
 	{Key: "numa", Label: "NUMA", Description: "Enable NUMA-aware memory allocation.", Type: "bool"},

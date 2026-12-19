@@ -15,6 +15,7 @@ type GasketState struct {
 	Config string `json:"config"`
 	Binary string `json:"binary"`
 	Port   string `json:"port"`
+	Router bool   `json:"router"`
 }
 
 func gasketStateFile() string {
@@ -52,6 +53,8 @@ func loadGasketState() GasketState {
 			st.Binary = v
 		case "STATE_PORT":
 			st.Port = v
+		case "STATE_ROUTER":
+			st.Router = v == "1" || strings.EqualFold(v, "true")
 		}
 	}
 	return st
@@ -61,8 +64,8 @@ func saveGasketState(st GasketState) error {
 	home, _ := os.UserHomeDir()
 	os.MkdirAll(filepath.Join(home, "ai_stack"), 0755)
 	content := fmt.Sprintf(
-		"# gguf-gasket state\nSTATE_MODEL=%s\nSTATE_CONFIG=%s\nSTATE_BINARY=%s\nSTATE_PORT=%s\n",
-		st.Model, st.Config, st.Binary, st.Port,
+		"# gguf-gasket state\nSTATE_MODEL=%s\nSTATE_CONFIG=%s\nSTATE_BINARY=%s\nSTATE_PORT=%s\nSTATE_ROUTER=%t\n",
+		st.Model, st.Config, st.Binary, st.Port, st.Router,
 	)
 	return os.WriteFile(gasketStateFile(), []byte(content), 0644)
 }

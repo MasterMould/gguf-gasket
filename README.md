@@ -32,12 +32,26 @@ This toolchain adds three things to gguf-gasket:
 
 | Component | What it does |
 |---|---|
-| **Config Manager web UI** | Browser-based CRUD editor for llama.cpp `.ini` config files, with a model browser, chat interface, cmake build runner, live log viewer, and HuggingFace downloader |
+| **Config Manager web UI** | Browser-based CRUD editor for llama.cpp `.ini` config files, local model browser, chat, multi-model router controls, CMake build runner, live logs, and HuggingFace downloader |
 | **Arc GPU diagnostics** | Automated diagnosis and repair of the Intel Arc A770 driver/compute stack — OpenCL, Level Zero, oneAPI, SYCL, and the SYCL OOM crash (`could not create a memory object`) |
 | **Shared state bus** | A single `~/ai_stack/selected.env` file that all tools — the web UI, `manager.sh`, `llama_manager.sh`, and the gasket's menu modules — read and write, so picking a model in one tool propagates everywhere |
 
 Everything is self-contained: the web UI is a single Go binary with the HTML
 embedded at compile time. No Node.js, no npm, no external services required.
+
+The manager UI binds to `127.0.0.1` by default. Its APIs control local files and
+processes, so keep the UI on the same machine. The llama-server started by the
+manager also defaults to loopback unless a saved config explicitly sets another
+host.
+
+Recent llama.cpp builds can run in **router mode**: the manager can list models
+from a configured model directory, load or unload them, and select a loaded
+model for chat. Router support is checked from the selected binary's `--help`;
+older builds get a clear compatibility error and can still run one model at a
+time. Router model details include input types and upstream memory estimates
+when the server provides them. Chat accepts image attachments for loaded router
+models whose metadata advertises image input. Image support depends on the model
+and its projector files.
 
 ---
 
@@ -285,11 +299,12 @@ Every known llama.cpp parameter is described with:
 - Type-appropriate input: number spinners with min/max/step, checkboxes for
   booleans, text fields for paths and strings
 
-38 parameters are documented across these categories: model, context, GPU
+43 parameters are documented across these categories: model, context, GPU
 offload, CPU threads, sampling (temperature, top-p, top-k, min-p, mirostat,
 TFS, typical-p, repeat penalty), generation limits, server (host, port,
 timeout, parallel, continuous batching), features (flash attention, embedding,
-reranking, KV cache quantisation, memory lock, NUMA), and logging.
+reranking, KV cache quantisation, memory lock, NUMA), speculative decoding,
+and logging.
 
 **Raw editor**
 
@@ -366,10 +381,26 @@ and uptime. Updates every 4 seconds.
 
 | Field | Description |
 |---|---|
+| llama-server build | Selects a discovered build; device discovery is run against that exact binary so backend/device names match |
 | Model path | Override the model from shared state; leave blank to use `selected.env` |
 | Config (.ini) | Select any config from the configs directory |
+| Server bind address | Use config/default (loopback), local only, or all interfaces for container/network clients |
+| Compute device | Selects a device reported by this exact llama-server binary's `--list-devices`; Automatic leaves selection to llama.cpp |
+| GPU layers | Optional layer limit, `auto`, or `all`; blank inherits the config/default |
+| Context size / Prompt batch size | Optional launch overrides; blank inherits the config/default |
+| Flash Attention | Use the config/default, force on, or force off |
+| Jinja template | Enables the Jinja chat-template engine |
+| Draft model / Draft method | Enables speculative decoding for a compatible single target model; router mode disables this because it shares one server configuration across targets |
 | Port | Server listen port (default 8080) |
 | Extra flags | Additional CLI arguments (e.g. `--flash-attn --cont-batching`) |
+
+The manager writes a short launch summary to the recent log with the selected
+device and performance settings. The llama-server startup log remains the
+source for confirming actual layer offload; a requested device alone does not
+prove that every layer fit in accelerator memory.
+
+Binding to all interfaces can expose the API beyond the local machine. Use an
+API key and firewall rules when other devices or bridged containers need access.
 
 **Recent log** shows the last 60 lines of `~/ai_stack/server.log` with a
 refresh button.

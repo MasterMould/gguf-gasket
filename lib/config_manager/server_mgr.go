@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -18,15 +20,28 @@ type ServerStatus struct {
 	Config  string `json:"config_name"`
 	Uptime  string `json:"uptime"`
 	LogFile string `json:"log_file"`
+	Router  bool   `json:"router"`
 }
 
 // ServerStartReq carries the parameters for starting llama-server.
 type ServerStartReq struct {
-	Config string `json:"config"` // .ini filename in store dir
-	Model  string `json:"model"`  // override model path
-	Binary string `json:"binary"` // override binary path
-	Port   string `json:"port"`
-	Extra  string `json:"extra"` // additional raw CLI args
+	Config      string `json:"config"` // .ini filename in store dir
+	Model       string `json:"model"`  // override model path
+	Binary      string `json:"binary"` // override binary path
+	Port        string `json:"port"`
+	Extra       string `json:"extra"` // additional raw CLI args
+	Router      bool   `json:"router"`
+	ModelsDir   string `json:"models_dir"`
+	Device      string `json:"device"`
+	GPULayers   string `json:"gpu_layers"`
+	ContextSize string `json:"context_size"`
+	BatchSize   string `json:"batch_size"`
+	Host        string `json:"host"`
+	FlashAttn   string `json:"flash_attn"`
+	DraftModel  string `json:"draft_model"`
+	SpecType    string `json:"spec_type"`
+	DraftMax    string `json:"draft_max"`
+	Jinja       bool   `json:"jinja"`
 }
 
 func serverPIDFile() string {
@@ -69,7 +84,15 @@ func serverStatus() ServerStatus {
 	st.Port = gs.Port
 	st.Model = filepath.Base(gs.Model)
 	st.Config = filepath.Base(gs.Config)
+	st.Router = gs.Router
 	return st
+}
+
+func supportsRouterMode(binary string) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	out, _ := exec.CommandContext(ctx, binary, "--help").CombinedOutput()
+	return bytes.Contains(out, []byte("--models-dir"))
 }
 
 // iniToArgs converts an IniFile to llama-server CLI flags.

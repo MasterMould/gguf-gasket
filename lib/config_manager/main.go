@@ -1,13 +1,17 @@
 package main
 
 import (
+	"context"
 	_ "embed"
 	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
 	"strconv"
+	"syscall"
+	"time"
 )
 
 //go:embed app.html
@@ -45,15 +49,16 @@ func main() {
 	})
 
 	// Config CRUD
-	mux.HandleFunc("GET /api/files",          h.listFiles)
-	mux.HandleFunc("GET /api/files/{name}",   h.getFile)
-	mux.HandleFunc("POST /api/files",         h.createFile)
-	mux.HandleFunc("PUT /api/files/{name}",   h.updateFile)
+	mux.HandleFunc("GET /api/files", h.listFiles)
+	mux.HandleFunc("GET /api/files/{name}", h.getFile)
+	mux.HandleFunc("POST /api/files", h.createFile)
+	mux.HandleFunc("PUT /api/files/{name}", h.updateFile)
 	mux.HandleFunc("DELETE /api/files/{name}", h.deleteFile)
 
 	// Models & binaries
-	mux.HandleFunc("GET /api/models",    h.listModels)
-	mux.HandleFunc("GET /api/binaries",  h.listBinaries)
+	mux.HandleFunc("GET /api/models", h.listModels)
+	mux.HandleFunc("GET /api/binaries", h.listBinaries)
+	mux.HandleFunc("GET /api/server/devices", h.listServerDevices)
 
 	// Paths
 	mux.HandleFunc("GET /api/paths", h.getPaths)
@@ -68,38 +73,65 @@ func main() {
 	mux.HandleFunc("PUT /api/settings", h.putSettings)
 
 	// Arc GPU
-	mux.HandleFunc("GET /api/arc/status",  h.arcStatus)
-	mux.HandleFunc("POST /api/arc/fix",    h.arcFix)
+	mux.HandleFunc("GET /api/arc/status", h.arcStatus)
+	mux.HandleFunc("POST /api/arc/fix", h.arcFix)
+
+	// Controlled LAN model sharing and local GPU fan controls
+	mux.HandleFunc("GET /api/share/status", h.modelShareStatus)
+	mux.HandleFunc("POST /api/share/start", h.modelShareStart)
+	mux.HandleFunc("POST /api/share/stop", h.modelShareStop)
+	mux.HandleFunc("GET /api/fan/status", h.fanStatus)
+	mux.HandleFunc("POST /api/fan/control", h.fanControl)
 
 	// llama-server lifecycle
-	mux.HandleFunc("GET /api/server/status",  h.serverStatusHandler)
-	mux.HandleFunc("POST /api/server/start",  h.serverStart)
-	mux.HandleFunc("POST /api/server/stop",   h.serverStop)
-	mux.HandleFunc("GET /api/server/log",     h.serverLog)
+	mux.HandleFunc("GET /api/server/status", h.serverStatusHandler)
+	mux.HandleFunc("POST /api/server/start", h.serverStart)
+	mux.HandleFunc("POST /api/server/stop", h.serverStop)
+	mux.HandleFunc("GET /api/server/log", h.serverLog)
+	mux.HandleFunc("GET /api/router/models", h.routerModels)
+	mux.HandleFunc("POST /api/router/load", h.routerLoad)
+	mux.HandleFunc("POST /api/router/unload", h.routerUnload)
 
 	// Chat (SSE streaming)
-	mux.HandleFunc("POST /api/chat",        h.chatStream)
-	mux.HandleFunc("GET /api/chat/models",  h.chatModels)
+	mux.HandleFunc("POST /api/chat", h.chatStream)
+	mux.HandleFunc("GET /api/chat/models", h.chatModels)
 
 	// Build (SSE streaming)
-	mux.HandleFunc("POST /api/build/start",   h.buildStart)
-	mux.HandleFunc("GET /api/build/status",   h.buildStatusHandler)
+	mux.HandleFunc("POST /api/build/start", h.buildStart)
+	mux.HandleFunc("GET /api/build/status", h.buildStatusHandler)
 
 	// Logs (SSE + tail + clear)
-	mux.HandleFunc("GET /api/logs/{name}",        h.logTail)
+	mux.HandleFunc("GET /api/logs/{name}", h.logTail)
 	mux.HandleFunc("GET /api/logs/{name}/stream", h.logStream)
-	mux.HandleFunc("DELETE /api/logs/{name}",     h.logClear)
+	mux.HandleFunc("DELETE /api/logs/{name}", h.logClear)
 
 	// Downloads
-	mux.HandleFunc("POST /api/downloads",                h.downloadStart)
-	mux.HandleFunc("GET /api/downloads",                 h.listDownloads)
-	mux.HandleFunc("GET /api/downloads/{id}",            h.downloadStatus)
-	mux.HandleFunc("GET /api/downloads/{id}/stream",     h.downloadStream)
+	mux.HandleFunc("POST /api/downloads", h.downloadStart)
+	mux.HandleFunc("GET /api/downloads", h.listDownloads)
+	mux.HandleFunc("GET /api/downloads/{id}", h.downloadStatus)
+	mux.HandleFunc("GET /api/downloads/{id}/stream", h.downloadStream)
 
-	addr := ":" + port
-	fmt.Printf("gguf-gasket config manager  →  http://localhost%s\n", addr)
+	// The manager exposes host controls, so keep its own UI/API on loopback.
+	addr := "127.0.0.1:" + port
+	fmt.Printf("gguf-gasket config manager  →  http://%s\n", addr)
 	fmt.Printf("configs dir   →  %s\n", dir)
 	fmt.Printf("paths.json    →  %s\n", pathsFile())
 	fmt.Printf("state file    →  %s\n", gasketStateFile())
-	log.Fatal(http.ListenAndServe(addr, mux))
+	server := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	serveErr := make(chan error, 1)
+	go func() { serveErr <- server.ListenAndServe() }()
+	signals := make(chan os.Signal, 1)
+	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
+	select {
+	case err := <-serveErr:
+		if err != nil && err != http.ErrServerClosed {
+			log.Printf("config manager stopped: %v", err)
+		}
+	case <-signals:
+		ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+		_ = server.Shutdown(ctx)
+		cancel()
+	}
+	_ = gasketModelShare.Stop()
+	_ = gasketFan.Close()
 }

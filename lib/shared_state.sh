@@ -19,6 +19,7 @@ declare -g STATE_MODEL=""      # absolute path to selected .gguf
 declare -g STATE_CONFIG=""     # absolute path to selected .ini
 declare -g STATE_BINARY=""     # absolute path to llama-server / llama-cli
 declare -g STATE_PORT="8080"   # server port (mirrors network_port in settings.env)
+declare -g STATE_ROUTER="false" # selected llama-server uses router mode
 
 # ── I/O ───────────────────────────────────────────────────────────────────────
 
@@ -32,6 +33,7 @@ state_load() {
             STATE_CONFIG)  STATE_CONFIG="$val" ;;
             STATE_BINARY)  STATE_BINARY="$val" ;;
             STATE_PORT)    STATE_PORT="$val"   ;;
+            STATE_ROUTER)  STATE_ROUTER="$val" ;;
         esac
     done < "$GASKET_STATE_FILE"
 }
@@ -45,6 +47,7 @@ STATE_MODEL=${STATE_MODEL}
 STATE_CONFIG=${STATE_CONFIG}
 STATE_BINARY=${STATE_BINARY}
 STATE_PORT=${STATE_PORT}
+STATE_ROUTER=${STATE_ROUTER}
 STATEEOF
 }
 
@@ -52,7 +55,7 @@ state_set_model()  { STATE_MODEL="$1";  state_save; }
 state_set_config() { STATE_CONFIG="$1"; state_save; }
 state_set_binary() { STATE_BINARY="$1"; state_save; }
 state_set_port()   { STATE_PORT="$1";   state_save; }
-state_clear()      { STATE_MODEL=""; STATE_CONFIG=""; STATE_BINARY=""; state_save; }
+state_clear()      { STATE_MODEL=""; STATE_CONFIG=""; STATE_BINARY=""; STATE_ROUTER="false"; state_save; }
 
 # ── Server PID helpers ────────────────────────────────────────────────────────
 

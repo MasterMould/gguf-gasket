@@ -13,13 +13,15 @@ import (
 // ChatMessage is a single turn in a conversation.
 type ChatMessage struct {
 	Role    string `json:"role"`
-	Content string `json:"content"`
+	Content any    `json:"content"`
 }
 
 // ChatRequest is the body sent to POST /api/chat.
 type ChatRequest struct {
 	Messages []ChatMessage `json:"messages"`
 	Stream   bool          `json:"stream"`
+	Model    string        `json:"model"`
+	Port     string        `json:"port"`
 }
 
 // openAIRequest is the body forwarded to llama-server's OpenAI endpoint.
@@ -33,7 +35,7 @@ type openAIRequest struct {
 type openAIDelta struct {
 	Choices []struct {
 		Delta struct {
-			Content      string `json:"content"`
+			Content          string `json:"content"`
 			ReasoningContent string `json:"reasoning_content"`
 		} `json:"delta"`
 		FinishReason string `json:"finish_reason"`
@@ -42,7 +44,7 @@ type openAIDelta struct {
 
 // streamChat proxies a streaming chat request to llama-server and writes
 // SSE events to the ResponseWriter.
-func streamChat(w http.ResponseWriter, msgs []ChatMessage) {
+func streamChat(w http.ResponseWriter, msgs []ChatMessage, model, port string) {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
@@ -54,15 +56,10 @@ func streamChat(w http.ResponseWriter, msgs []ChatMessage) {
 		return
 	}
 
-	gs := loadGasketState()
-	port := gs.Port
-	if port == "" {
-		port = "8080"
-	}
 	serverURL := fmt.Sprintf("http://127.0.0.1:%s/v1/chat/completions", port)
 
 	body, _ := json.Marshal(openAIRequest{
-		Model:    "local",
+		Model:    model,
 		Messages: msgs,
 		Stream:   true,
 	})
@@ -74,6 +71,13 @@ func streamChat(w http.ResponseWriter, msgs []ChatMessage) {
 		return
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
+		message, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(resp.StatusCode)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": strings.TrimSpace(string(message))})
+		return
+	}
 
 	scanner := bufio.NewScanner(resp.Body)
 	for scanner.Scan() {
@@ -104,9 +108,9 @@ func streamChat(w http.ResponseWriter, msgs []ChatMessage) {
 			continue
 		}
 		out, _ := json.Marshal(map[string]string{
-			"token":   token,
-			"think":   thinking,
-			"role":    "assistant",
+			"token": token,
+			"think": thinking,
+			"role":  "assistant",
 		})
 		fmt.Fprintf(w, "data: %s\n\n", out)
 		flusher.Flush()

@@ -22,10 +22,17 @@ body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:13
 
 /* header */
 header{height:48px;min-height:48px;display:flex;align-items:center;border-bottom:1px solid var(--border);background:var(--bg2);z-index:10;gap:0}
-.logo{font-family:var(--sans);font-weight:800;font-size:15px;color:var(--accent);display:flex;align-items:center;gap:7px;padding:0 16px;border-right:1px solid var(--border);height:100%}
+.logo{font-family:var(--sans);font-weight:800;font-size:15px;color:var(--accent);display:flex;align-items:center;gap:7px;padding:0 16px;border-right:1px solid var(--border);height:100%;margin:0}
 .logo span{background:var(--accent);color:var(--bg);font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;letter-spacing:.5px}
 .nav{display:flex;height:100%}
 .nav-tab{display:flex;align-items:center;gap:5px;padding:0 16px;font-size:11px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:color .12s,border-color .12s;user-select:none;white-space:nowrap}
+.nav-tab{background:transparent;border-top:0;border-left:0;border-right:0;font-family:inherit}
+.nav-tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #63c7bc;outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.tab{font:inherit;color:var(--text2);background:transparent;border:0;cursor:pointer;padding:7px 12px}
+.file-item:focus-visible{outline:3px solid #63c7bc;outline-offset:-2px}
+.hint{color:var(--text2);font-size:12px;line-height:1.5}
+main{display:flex;flex:1;min-height:0}
 .nav-tab:hover{color:var(--text)}
 .nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
 /* server status bar */
@@ -53,12 +60,14 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
 .btn-new:hover{opacity:.85}
 .file-list{flex:1;overflow-y:auto;padding:4px 0}
 .file-item{display:flex;align-items:center;padding:7px 10px 7px 13px;cursor:pointer;border-left:3px solid transparent;gap:5px;transition:background .1s,border-color .1s}
+.file-open{flex:1;min-width:0;text-align:left;padding:0;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
 .file-item:hover{background:var(--bg3)}
 .file-item.active{background:var(--bg3);border-left-color:var(--accent);color:var(--accent)}
 .file-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
 .file-ext{color:var(--text3);font-size:10px}
 .btn-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;opacity:0;transition:opacity .1s,color .1s;padding:0 2px}
 .file-item:hover .btn-del{opacity:1}
+.file-item:focus-within .btn-del{opacity:1}
 .btn-del:hover{color:var(--danger)}
 .sb-empty{padding:18px 12px;color:var(--text3);font-size:11px;line-height:1.7;text-align:center}
 .configs-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
@@ -128,7 +137,8 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
 .msg.assistant{background:var(--bg2);border:1px solid var(--border2);color:var(--text);align-self:flex-start;border-radius:10px 10px 10px 2px}
 .msg.thinking-block{background:var(--bg3);border:1px dashed var(--border2);color:var(--text3);font-size:11px;align-self:flex-start;border-radius:var(--r)}
 .msg.error-msg{background:rgba(255,95,109,.12);border:1px solid var(--danger);color:var(--danger);align-self:flex-start;border-radius:var(--r)}
-.chat-input-area{border-top:1px solid var(--border);padding:12px 18px;display:flex;gap:8px;background:var(--bg2);flex-shrink:0}
+.chat-input-area{border-top:1px solid var(--border);padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px;background:var(--bg2);flex-shrink:0}
+.chat-attachment-row{flex-basis:100%;display:flex;align-items:center;gap:8px;min-height:28px}
 .chat-input{flex:1;background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:13px;padding:9px 12px;border-radius:var(--r);outline:none;resize:none;height:60px;transition:border-color .12s;line-height:1.5}
 .chat-input:focus{border-color:var(--accent)}
 .btn-send{background:var(--accent);color:var(--bg);border:none;border-radius:var(--r);font-family:var(--mono);font-size:12px;font-weight:700;padding:0 18px;cursor:pointer;transition:opacity .12s;align-self:flex-end;height:38px}
@@ -154,6 +164,18 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
 .form-row input:focus,.form-row select:focus{border-color:var(--a2)}
 .srv-log-tail{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;height:160px;overflow-y:auto;font-size:11px;color:var(--text3);white-space:pre-wrap;word-break:break-all;line-height:1.5;margin-top:8px;grid-column:1/-1}
 
+.advanced-options{border-top:1px solid var(--border);padding-top:10px;margin-top:2px}
+.advanced-options summary{cursor:pointer;color:var(--a2);font-size:12px;line-height:1.6;padding:5px 0}
+.advanced-options summary span{display:block;color:var(--text3);font-size:11px}
+.advanced-options[open] summary{margin-bottom:10px}
+.utility-view{flex-direction:column;overflow-y:auto}
+.utility-body{width:min(760px,100%);margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:16px}
+.utility-card h2{font-family:var(--sans);font-size:18px;margin-bottom:10px}
+.utility-card>p{margin:8px 0 14px}
+.utility-form{margin-top:18px;max-width:560px}
+.utility-actions{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}
+.utility-status{padding:10px 12px;background:var(--bg3);border-radius:var(--r);margin:14px 0!important}
+.share-link{display:inline-block;margin:8px 0;color:var(--a2);font-size:14px;overflow-wrap:anywhere}
 /* ── BUILD ── */
 .build-view{flex-direction:column}
 .build-body{flex:1;overflow-y:auto;padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-content:start}
@@ -223,38 +245,43 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
 /* spinner */
 .spin{width:15px;height:15px;border:2px solid var(--border2);border-top-color:var(--a2);border-radius:50%;animation:spin .6s linear infinite;display:inline-block;vertical-align:middle}
 @keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){header{height:auto;min-height:48px;flex-wrap:wrap}.nav{overflow-x:auto;width:100%;height:42px}.nav-tab{padding:0 10px}.server-body,.build-body{grid-template-columns:1fr;padding:12px}.utility-body{padding:12px}.card[style*="grid-column"]{grid-column:1}.chat-config-bar{flex-wrap:wrap}.configs-view aside{width:150px;min-width:150px}.paths-body{padding:14px}.mo-box{width:min(400px,calc(100vw - 24px));max-height:90vh;overflow:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">🦙 gguf-gasket <span>CONFIG</span></div>
+  <h1 class="logo">🦙 gguf-gasket <span>CONFIG</span></h1>
   <nav class="nav">
-    <div class="nav-tab active" data-view="configs"  onclick="switchView('configs')">⚙ Configs</div>
-    <div class="nav-tab"        data-view="models"   onclick="switchView('models')">🗃 Models</div>
-    <div class="nav-tab"        data-view="chat"     onclick="switchView('chat')">💬 Chat</div>
-    <div class="nav-tab"        data-view="server"   onclick="switchView('server')">🖥 Server</div>
-    <div class="nav-tab"        data-view="build"    onclick="switchView('build')">🔨 Build</div>
-    <div class="nav-tab"        data-view="logs"     onclick="switchView('logs')">📋 Logs</div>
-    <div class="nav-tab"        data-view="paths"    onclick="switchView('paths')">⚡ Paths</div>
+    <button type="button" class="nav-tab active" aria-current="page" data-view="configs" onclick="switchView('configs')">Configs</button>
+    <button type="button" class="nav-tab" data-view="models" onclick="switchView('models')">Models</button>
+    <button type="button" class="nav-tab" data-view="chat" onclick="switchView('chat')">Chat</button>
+    <button type="button" class="nav-tab" data-view="server" onclick="switchView('server')">Server</button>
+    <button type="button" class="nav-tab" data-view="share" onclick="switchView('share')">Model sharing</button>
+    <button type="button" class="nav-tab" data-view="fan" onclick="switchView('fan')">GPU fan</button>
+    <button type="button" class="nav-tab" data-view="build" onclick="switchView('build')">Build</button>
+    <button type="button" class="nav-tab" data-view="logs" onclick="switchView('logs')">Logs</button>
+    <button type="button" class="nav-tab" data-view="paths" onclick="switchView('paths')">Paths</button>
   </nav>
 </header>
 
 <!-- Server & Arc status bar -->
-<div class="srv-bar">
+  <div class="srv-bar" role="status" aria-live="polite">
   <div class="srv-dot dot-stop" id="srv-dot"></div>
   <span class="srv-info" id="srv-info">llama-server: checking…</span>
   <div class="arc-badge" id="arc-badge" title="Intel Arc GPU">🔮 Arc: …</div>
 </div>
 
 <!-- ═══════ CONFIGS ═══════ -->
+<main id="main-content">
 <div class="view configs-view active" id="view-configs">
   <aside>
     <div class="sb-head">
       <h2>Files</h2>
       <button class="btn-new" onclick="openNewModal()">+ New</button>
     </div>
-    <div class="file-list" id="file-list"></div>
+    <div class="file-list" id="file-list" role="list" aria-label="Configuration files"></div>
   </aside>
   <div class="configs-main">
     <div class="empty-state" id="empty-state">
@@ -268,13 +295,13 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
         <button class="btn-primary" onclick="launchServerWithConfig()" id="btn-launch-cfg" title="Launch llama-server with this config" style="display:none">▶ Launch</button>
         <button class="btn-secondary" onclick="saveFile()">Save</button>
       </div>
-      <div class="tab-bar">
-        <div class="tab active" onclick="showEdTab('form')">Form</div>
-        <div class="tab" onclick="showEdTab('raw')">Raw</div>
+      <div class="tab-bar" role="tablist" aria-label="Configuration editor mode">
+        <button type="button" id="tab-form-btn" role="tab" aria-controls="tab-form" aria-selected="true" class="tab active" onclick="showEdTab('form')">Form editor</button>
+        <button type="button" id="tab-raw-btn" role="tab" aria-controls="tab-raw" aria-selected="false" class="tab" onclick="showEdTab('raw')">Raw editor</button>
       </div>
-      <div class="ed-body" id="tab-form"></div>
-      <div id="tab-raw" style="display:none;flex:1;flex-direction:column;overflow:hidden">
-        <div class="raw-note">Editing raw .ini — switch to Form for guided fields.</div>
+      <div class="ed-body" id="tab-form" role="tabpanel" aria-labelledby="tab-form-btn"></div>
+      <div id="tab-raw" role="tabpanel" aria-labelledby="tab-raw-btn" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+        <label class="sr-only" for="raw-ta">Raw INI configuration</label><div class="raw-note">Editing raw .ini — switch to Form for guided fields.</div>
         <textarea class="raw-ta" id="raw-ta" spellcheck="false"></textarea>
       </div>
     </div>
@@ -285,8 +312,8 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
 <div class="view models-view" id="view-models">
   <div class="toolbar">
     <h2>Models</h2>
-    <input class="search-box" id="mdl-search" placeholder="Filter name or quant…" oninput="renderModels()">
-    <select class="sort-sel" id="mdl-sort" onchange="renderModels()">
+    <label class="sr-only" for="mdl-search">Filter models by name or quantization</label><input class="search-box" id="mdl-search" placeholder="Filter name or quant…" oninput="renderModels()">
+    <label class="sr-only" for="mdl-sort">Sort models</label><select class="sort-sel" id="mdl-sort" onchange="renderModels()">
       <option value="name">Name</option>
       <option value="size-desc">Size ↓</option>
       <option value="size-asc">Size ↑</option>
@@ -303,22 +330,32 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
 <!-- ═══════ CHAT ═══════ -->
 <div class="view chat-view" id="view-chat">
   <div class="chat-config-bar">
-    <label>Server port:</label>
-    <input id="chat-port" style="width:70px" value="8080">
-    <label style="margin-left:10px">System:</label>
-    <input id="chat-system" style="flex:1" placeholder="You are a helpful assistant.">
+    <label for="chat-port">Server port</label>
+    <input id="chat-port" style="width:90px" value="8080" inputmode="numeric">
+    <label for="chat-model" hidden>Model</label>
+    <select id="chat-model" aria-describedby="chat-model-help" hidden><option value="">Choose a model</option></select>
+    <span id="chat-model-help" class="sr-only">Select a model when using llama.cpp router mode.</span>
+    <label for="chat-system">System prompt</label>
+    <input id="chat-system" style="flex:1" placeholder="Optional instructions for the assistant">
     <button class="btn-secondary" onclick="clearChat()">Clear</button>
   </div>
-  <div class="chat-messages" id="chat-messages">
+  <div class="chat-messages" id="chat-messages" aria-label="Conversation messages">
     <div class="chat-empty" id="chat-empty">
       <div class="e-icon">💬</div>
       <p>Start a conversation. llama-server must be running on the configured port.</p>
     </div>
   </div>
   <div class="chat-input-area">
-    <textarea class="chat-input" id="chat-input" placeholder="Type a message… (Enter to send, Shift+Enter for newline)" rows="2"></textarea>
+    <div class="chat-attachment-row">
+      <label class="btn-secondary" for="chat-image">Attach image</label>
+      <input id="chat-image" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="selectChatImage(this)">
+      <span id="chat-image-name" role="status" aria-live="polite"></span>
+      <button type="button" class="btn-secondary" id="chat-image-clear" onclick="clearChatImage()" hidden>Remove image</button>
+    </div>
+      <label class="sr-only" for="chat-input">Your message</label><textarea class="chat-input" id="chat-input" placeholder="Type a message… (Enter to send, Shift+Enter for newline)" rows="2"></textarea>
     <button class="btn-send" id="btn-send" onclick="sendChat()">Send</button>
   </div>
+  <div id="chat-announcer" class="sr-only" role="status" aria-live="polite"></div>
 </div>
 
 <!-- ═══════ SERVER ═══════ -->
@@ -332,6 +369,7 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
         <span class="status-label">Port</span>  <span class="status-val" id="s-port">—</span>
         <span class="status-label">Model</span> <span class="status-val" id="s-model">—</span>
         <span class="status-label">Uptime</span><span class="status-val" id="s-uptime">—</span>
+        <span class="status-label">Mode</span><span class="status-val" id="s-mode">Single model</span>
       </div>
       <div style="display:flex;gap:8px;margin-top:12px">
         <button class="btn-primary" id="btn-srv-start" onclick="startServer()">▶ Start</button>
@@ -340,28 +378,140 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
     </div>
     <div class="card">
       <h3>Launch Options</h3>
+      <p class="hint" id="srv-router-controls-note" hidden>Device, memory, and attention settings apply to every model in router mode. Speculative draft settings are available only for a single target model.</p>
       <div class="srv-form">
         <div class="form-row">
-          <label>Model path</label>
+          <label for="srv-binary">llama-server build</label>
+          <div><select id="srv-binary" onchange="changeServerBinary(this.value)"><option value="">Automatic (first found)</option></select><button class="btn-secondary" type="button" onclick="populateServerBinaries()">Find builds</button><small id="srv-binary-help" role="status" aria-live="polite">Choose a build compiled for the backend you want to use, such as SYCL for Intel Arc or Vulkan for Vulkan devices.</small></div>
+        </div>
+        <div class="form-row">
+          <label for="srv-model">Model path</label>
           <input id="srv-model" placeholder="Leave blank to use selected model">
         </div>
         <div class="form-row">
-          <label>Config (.ini)</label>
+          <label for="srv-config">Config (.ini)</label>
           <select id="srv-config"><option value="">— none —</option></select>
         </div>
         <div class="form-row">
-          <label>Port</label>
+          <label for="srv-host">Server bind address</label>
+          <div><select id="srv-host"><option value="">Use config/default (127.0.0.1)</option><option value="127.0.0.1">Local applications only</option><option value="0.0.0.0">All network interfaces</option></select><small>Use All interfaces only when a container or another device must connect; protect the server with an API key and firewall rules.</small></div>
+        </div>
+        <div class="form-row">
+          <label for="srv-device">Compute device</label>
+          <div>
+            <select id="srv-device"><option value="">Automatic (llama.cpp)</option></select>
+            <button class="btn-secondary" type="button" onclick="refreshServerDevices()">Find devices</button>
+            <small id="srv-device-help" role="status" aria-live="polite">Device names come from the selected llama-server build. Use Find devices to refresh.</small>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="srv-gpu-layers">GPU layers</label>
+          <div><input id="srv-gpu-layers" placeholder="Use config/default" style="max-width:180px"><small>Blank keeps the config/default. Use <code>all</code> to offload as many layers as fit, or a number for a limit.</small></div>
+        </div>
+        <div class="form-row">
+          <label for="srv-ctx-size">Context size</label>
+          <div><input id="srv-ctx-size" type="number" min="128" step="128" placeholder="Use config/default" style="max-width:180px"><small>Larger context uses more memory. Start modestly when fitting large models.</small></div>
+        </div>
+        <details class="advanced-options">
+          <summary>More launch options <span>Optional tuning for performance and advanced models</span></summary>
+        <div class="form-row">
+          <label for="srv-batch-size">Prompt batch size</label>
+          <div><input id="srv-batch-size" type="number" min="1" step="1" placeholder="Use config/default" style="max-width:180px"><small>A larger batch may improve prompt processing but needs more memory.</small></div>
+        </div>
+        <div class="form-row">
+          <label for="srv-flash-attn">Flash Attention</label>
+          <div><select id="srv-flash-attn"><option value="">Use config/default</option><option value="on">On</option><option value="off">Off</option></select><small>Availability depends on the model and backend.</small></div>
+        </div>
+        <div class="form-row">
+          <label for="srv-jinja">Chat template</label>
+          <div><label><input id="srv-jinja" type="checkbox"> Use Jinja template engine</label><small>Enable when the model card or llama.cpp instructions require it.</small></div>
+        </div>
+        <fieldset class="form-row" id="srv-spec-row" style="border:0;padding:0;margin:0">
+          <legend>Speculative decoding</legend>
+          <label for="srv-draft-model">Draft model path</label>
+          <div><input id="srv-draft-model" list="srv-draft-options" placeholder="Optional compatible draft GGUF"><datalist id="srv-draft-options"></datalist><small>Draft and target models must be compatible. A draft can speed up generation, but results depend on acceptance rate.</small></div>
+        </fieldset>
+        <div class="form-row" id="srv-spec-type-row">
+          <label for="srv-spec-type">Draft method</label>
+          <div><select id="srv-spec-type"><option value="draft-dflash">DFlash</option><option value="draft-dflash2">DFlash2</option><option value="draft-dspark">DSpark</option><option value="draft-simple">Simple draft model</option><option value="draft-eagle3">EAGLE-3</option></select><small>Only used when a draft model path is set. Router mode uses one shared configuration, so drafts are limited to single-model launches.</small></div>
+        </div>
+        <div class="form-row" id="srv-draft-max-row">
+          <label for="srv-draft-max">Draft tokens per step</label>
+          <input id="srv-draft-max" type="number" min="1" max="64" placeholder="Model default" style="max-width:180px">
+        </div>
+        <div class="form-row">
+          <label for="srv-port">Port</label>
           <input id="srv-port" value="8080" style="width:90px">
         </div>
         <div class="form-row">
-          <label>Extra flags</label>
+          <label for="srv-extra">Extra flags</label>
           <input id="srv-extra" placeholder="e.g. --flash-attn">
         </div>
+        <div class="form-row">
+          <label for="srv-router">Multiple model router</label>
+          <div><input id="srv-router" type="checkbox" onchange="toggleRouterOptions()"> <span>Enable llama.cpp router mode</span></div>
+          <small>Requires a recent llama-server with <code>--models-dir</code>. Models load on demand.</small>
+        </div>
+        <div class="form-row" id="router-dir-row" hidden>
+          <label for="srv-models-dir">Router model directory</label>
+          <input id="srv-models-dir" placeholder="Blank uses llama.cpp defaults">
+        </div>
+        </details>
       </div>
     </div>
+    <section class="card" style="grid-column:1/-1" aria-labelledby="router-heading">
+      <h3 id="router-heading">Router models</h3>
+      <p class="hint">For a router server, see which models are available, loaded, or still loading. Loading a model may use substantial system or GPU memory.</p>
+      <div style="display:flex;gap:8px;margin:8px 0"><button class="btn-secondary" type="button" onclick="loadRouterModels()">Refresh models</button><span id="router-note" role="status" aria-live="polite"></span></div>
+      <div id="router-model-list" aria-live="polite">Start a router server to manage multiple models.</div>
+    </section>
     <div class="card" style="grid-column:1/-1">
       <h3>Recent Log <button class="btn-secondary" style="float:right;padding:3px 9px;font-size:10px" onclick="refreshSrvLog()">↻</button></h3>
       <div class="srv-log-tail" id="srv-log-tail">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MODEL SHARING ═══════ -->
+<div class="view utility-view" id="view-share">
+  <div class="utility-body">
+    <div class="card utility-card">
+      <h2>Share model files on your local network</h2>
+      <p class="hint">Other people on the selected Wi-Fi or wired network can browse and download these files. They cannot upload, change, or delete anything. Sharing stops when Gasket exits.</p>
+      <div class="srv-form utility-form">
+        <div class="form-row"><label for="model-share-directory">Model folder to share</label><select id="model-share-directory"></select><small>Only folders where Gasket found GGUF models are available.</small></div>
+        <div class="form-row"><label for="model-share-address">Network</label><select id="model-share-address"></select><small>Choose the network your other devices use.</small></div>
+        <div class="form-row"><label for="model-share-port">Port</label><input id="model-share-port" type="number" min="1024" max="65535" value="8765" oninput="this.dataset.edited='1'" style="max-width:180px"><small>Leave the default unless another app already uses this port.</small></div>
+      </div>
+      <div class="utility-actions">
+        <button class="btn-primary" id="btn-model-share-start" type="button" onclick="startModelShare()">Start sharing</button>
+        <button class="btn-danger2" id="btn-model-share-stop" type="button" onclick="stopModelShare()" hidden>Stop sharing</button>
+      </div>
+      <div id="model-share-status" class="utility-status hint" role="status" aria-live="polite">Checking folders and network…</div>
+      <div id="model-share-details" class="hint" aria-live="polite"></div>
+      <a id="model-share-url" class="share-link" href="#" target="_blank" rel="noopener" hidden>Open shared folder</a>
+    </div>
+    <div class="card utility-card"><h3>Download help</h3><p class="hint">Open the link on this page from another device. Select a model to download it. If a download is interrupted, many browsers can resume it when you retry from the same link.</p><p class="hint">The share is available only to devices on the selected local subnet. Turn it off when it is no longer needed.</p></div>
+  </div>
+</div>
+
+<!-- ═══════ GPU FAN ═══════ -->
+<div class="view utility-view" id="view-fan">
+  <div class="utility-body">
+    <div class="card utility-card">
+      <h2>RX 570 fan</h2>
+      <p class="hint">See the current temperature and fan speed, then choose a cooling mode.</p>
+      <p id="gpu-fan-status" class="utility-status hint" role="status" aria-live="polite">Checking RX 570 sensors…</p>
+      <div class="srv-form utility-form">
+        <div class="form-row"><label for="gpu-fan-mode">Cooling mode</label><select id="gpu-fan-mode" onchange="gpuFanModeChanged()"><option value="automatic">Automatic (recommended)</option><option value="quiet">Quiet · 35%</option><option value="workload">AI workload · 65%</option><option value="max">Maximum cooling · 100%</option><option value="custom">Choose fan speed</option><option value="target">Hold a temperature</option></select></div>
+        <div class="form-row" id="gpu-fan-custom-row" hidden><label for="gpu-fan-custom">Fan speed · 35–100%</label><div><input id="gpu-fan-custom" type="range" min="35" max="100" value="50" oninput="document.getElementById('gpu-fan-custom-value').textContent=this.value+'%'" aria-describedby="gpu-fan-custom-value"><output id="gpu-fan-custom-value" for="gpu-fan-custom">50%</output></div></div>
+        <div class="form-row" id="gpu-fan-target-row" hidden><label for="gpu-fan-target">Temperature · 50–75 °C</label><input id="gpu-fan-target" type="number" min="50" max="75" step="1" value="60" style="max-width:180px"></div>
+      </div>
+      <div class="utility-actions">
+        <button class="btn-primary" id="btn-gpu-fan-apply" type="button" onclick="applyGPUFanMode()">Apply fan mode</button>
+        <button class="btn-secondary" id="btn-gpu-fan-auto" type="button" onclick="setGPUFanMode('automatic')">Return to automatic</button>
+      </div>
+      <p class="hint">Fan changes need administrator permission. If asked, run <code>sudo -v</code> in a terminal, then try again. Automatic mode restores the GPU fan curve. Manual modes stay set until changed or the computer restarts.</p>
     </div>
   </div>
 </div>
@@ -373,15 +523,15 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
       <h3>Source</h3>
       <div class="srv-form">
         <div class="form-row">
-          <label>llama.cpp source dir</label>
+          <label for="bld-src">llama.cpp source directory</label>
           <input id="bld-src" placeholder="~/ai_stack/llama.cpp">
         </div>
         <div class="form-row">
-          <label>Build dir (blank = source/build)</label>
+          <label for="bld-dir">Build directory (blank = source/build)</label>
           <input id="bld-dir" placeholder="leave blank for default">
         </div>
         <div class="form-row">
-          <label>Parallel jobs</label>
+          <label for="bld-par">Parallel jobs</label>
           <input id="bld-par" value="4" style="width:60px" type="number" min="1" max="64">
         </div>
       </div>
@@ -437,7 +587,7 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
       <p class="hint">Scanned for .gguf files. Shared with <code>llama_manager.sh</code> via <code>~/ai_stack/paths.json</code>.</p>
       <div class="path-list" id="mdl-dir-list"></div>
       <div class="add-path-row">
-        <input class="path-inp" id="new-mdl-dir" placeholder="/path/to/models" onkeydown="if(event.key==='Enter')addPathDir('model')">
+        <label class="sr-only" for="new-mdl-dir">Add model search directory</label><input class="path-inp" id="new-mdl-dir" placeholder="/path/to/models" onkeydown="if(event.key==='Enter')addPathDir('model')">
         <button class="btn-primary" onclick="addPathDir('model')">Add</button>
       </div>
     </div>
@@ -446,7 +596,7 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
       <p class="hint">Searched for <code>llama-server</code>, <code>llama-cli</code>, etc.</p>
       <div class="path-list" id="bin-dir-list"></div>
       <div class="add-path-row">
-        <input class="path-inp" id="new-bin-dir" placeholder="/path/to/llama.cpp/build/bin" onkeydown="if(event.key==='Enter')addPathDir('binary')">
+        <label class="sr-only" for="new-bin-dir">Add llama binary search directory</label><input class="path-inp" id="new-bin-dir" placeholder="/path/to/llama.cpp/build/bin" onkeydown="if(event.key==='Enter')addPathDir('binary')">
         <button class="btn-primary" onclick="addPathDir('binary')">Add</button>
       </div>
     </div>
@@ -458,13 +608,15 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
   </div>
 </div>
 
+</main>
+
 <!-- Modals -->
 <div class="mo" id="new-modal" style="display:none">
-  <div class="mo-box" onclick="event.stopPropagation()">
-    <h2>New Config File</h2>
-    <label>Name</label>
+  <div class="mo-box" role="dialog" aria-modal="true" aria-labelledby="new-modal-title" onclick="event.stopPropagation()">
+    <h2 id="new-modal-title">New Config File</h2>
+    <label for="new-name">Name</label>
     <input type="text" id="new-name" placeholder="e.g. server-config">
-    <label>Template</label>
+    <label for="new-tmpl">Template</label>
     <select id="new-tmpl">
       <option value="blank">Blank</option>
       <option value="chat" selected>Chat / CLI</option>
@@ -480,23 +632,23 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
 </div>
 
 <div class="mo" id="del-modal" style="display:none">
-  <div class="mo-box" onclick="event.stopPropagation()">
-    <h2>Delete Config</h2>
+  <div class="mo-box" role="dialog" aria-modal="true" aria-labelledby="del-modal-title" onclick="event.stopPropagation()">
+    <h2 id="del-modal-title">Delete Config</h2>
     <p class="confirm-txt">Delete <strong id="del-name-lbl"></strong>? This cannot be undone.</p>
     <div class="mo-actions">
-      <button class="btn-secondary" onclick="closeModal('del-modal')">Cancel</button>
+      <button class="btn-secondary" id="del-cancel" onclick="closeModal('del-modal')">Cancel</button>
       <button class="btn-del2" onclick="confirmDelete()">Delete</button>
     </div>
   </div>
 </div>
 
 <div class="mo" id="key-modal" style="display:none">
-  <div class="mo-box" onclick="event.stopPropagation()">
-    <h2>Add Parameter</h2>
-    <label>Known Parameters</label>
+  <div class="mo-box" role="dialog" aria-modal="true" aria-labelledby="key-modal-title" onclick="event.stopPropagation()">
+    <h2 id="key-modal-title">Add Parameter</h2>
+    <label for="key-known">Known Parameters</label>
     <select id="key-known" onchange="fillKnown()"><option value="">— pick —</option></select>
-    <label>Key</label><input type="text" id="key-key" placeholder="e.g. ctx-size">
-    <label>Value</label><input type="text" id="key-val">
+    <label for="key-key">Key</label><input type="text" id="key-key" placeholder="e.g. ctx-size">
+    <label for="key-val">Value</label><input type="text" id="key-val">
     <div class="mo-actions">
       <button class="btn-secondary" onclick="closeModal('key-modal')">Cancel</button>
       <button class="btn-primary" onclick="confirmAddKey()">Add</button>
@@ -505,11 +657,11 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
 </div>
 
 <div class="mo" id="dl-modal" style="display:none">
-  <div class="mo-box" onclick="event.stopPropagation()">
-    <h2>Download Model</h2>
-    <label>URL (HuggingFace /blob/ or /resolve/)</label>
+  <div class="mo-box" role="dialog" aria-modal="true" aria-labelledby="dl-modal-title" onclick="event.stopPropagation()">
+    <h2 id="dl-modal-title">Download Model</h2>
+    <label for="dl-url">URL (HuggingFace /blob/ or /resolve/)</label>
     <input type="text" id="dl-url" placeholder="https://huggingface.co/…/model.gguf">
-    <label>Destination directory (blank = first model dir)</label>
+    <label for="dl-dest">Destination directory (blank = first model dir)</label>
     <input type="text" id="dl-dest" placeholder="leave blank for default">
     <div id="dl-progress" style="display:none;margin-top:8px">
       <div style="font-size:11px;color:var(--text3)" id="dl-status-txt"></div>
@@ -524,7 +676,7 @@ aside{width:220px;min-width:220px;border-right:1px solid var(--border);backgroun
   </div>
 </div>
 
-<div id="toast-area"></div>
+<div id="toast-area" role="status" aria-live="polite"></div>
 
 <script>
 // ── Param metadata ────────────────────────────────────────────────────────────
@@ -535,8 +687,8 @@ PM.forEach(p => PMM[p.Key] = p);
 // ── State ─────────────────────────────────────────────────────────────────────
 let files = [], current = null, edTab = 'form', pendingSec = 0, delTarget = null;
 let allModels = [], paths = {model_search_dirs:[], binary_search_dirs:[]};
-let chatHistory = [], chatStreaming = false;
-let srvRunning = false;
+let chatHistory = [], chatStreaming = false, selectedChatImage = null, routerModels = [];
+let srvRunning = false, routerMode = false;
 let logES = null, currentLog = 'server';
 
 // ── Init ──────────────────────────────────────────────────────────────────────
@@ -545,16 +697,22 @@ pollServerStatus();
 pollArcStatus();
 setInterval(pollServerStatus, 4000);
 setInterval(pollArcStatus, 30000);
+setInterval(()=>{if(document.getElementById('view-share').classList.contains('active'))refreshModelShareStatus();if(document.getElementById('view-fan').classList.contains('active'))refreshGPUFanStatus();},8000);
 
 // ── View switching ────────────────────────────────────────────────────────────
 function switchView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
   document.getElementById('view-'+name).classList.add('active');
-  document.querySelector('[data-view="'+name+'"]').classList.add('active');
+  const tab=document.querySelector('[data-view="'+name+'"]');
+  tab.classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.removeAttribute('aria-current'));
+  tab.setAttribute('aria-current','page');
   if (name==='models' && !allModels.length) loadModels(false);
   if (name==='paths') loadPaths2();
-  if (name==='server') { populateSrvConfigSel(); refreshSrvLog(); }
+  if (name==='server') { populateSrvConfigSel(); populateServerBinaries(); refreshServerDevices(); refreshDraftModelOptions(); refreshSrvLog(); if(routerMode)loadRouterModels(); }
+  if (name==='share') refreshModelShareStatus();
+  if (name==='fan') refreshGPUFanStatus();
   if (name==='logs') switchLog(currentLog);
   if (name==='build') { loadBuildSrcDefault(); }
 }
@@ -565,7 +723,7 @@ async function api(method, path, body) {
   if (body !== undefined) opts.body = JSON.stringify(body);
   const r = await fetch('/api'+path, opts);
   const j = await r.json();
-  if (!r.ok) throw new Error(j.error || r.statusText);
+  if (!r.ok) throw new Error((typeof j.error==='string'&&j.error)||j.error?.message||r.statusText);
   return j;
 }
 
@@ -590,11 +748,16 @@ async function loadFiles() {
 }
 function renderSidebar() {
   const el = document.getElementById('file-list');
-  if (!files.length) { el.innerHTML='<div class="sb-empty">No .ini files.<br>Click <b>+ New</b>.</div>'; return; }
-  el.innerHTML = files.map(f=>{
-    const b=f.replace('.ini',''), ac=current&&current.Name===f?'active':'';
-    return '<div class="file-item '+ac+'" onclick="openFile(\''+f+'\')" data-n="'+f+'"><span class="file-name">'+b+'<span class="file-ext">.ini</span></span><button class="btn-del" onclick="event.stopPropagation();openDelModal(\''+f+'\')">✕</button></div>';
-  }).join('');
+  el.replaceChildren();
+  if (!files.length) { const empty=document.createElement('div');empty.className='sb-empty';empty.textContent='No .ini files. Choose New to create one.';el.append(empty);return; }
+  files.forEach(f=>{
+    const row=document.createElement('div');row.className='file-item'+(current&&current.Name===f?' active':'');row.setAttribute('role','listitem');
+    const open=document.createElement('button');open.type='button';open.className='file-open';open.setAttribute('aria-label','Open '+f);if(current&&current.Name===f)open.setAttribute('aria-current','page');open.onclick=()=>openFile(f);
+    const name=document.createElement('span');name.className='file-name';name.textContent=f.replace(/\.ini$/,'');open.append(name);
+    const ext=document.createElement('span');ext.className='file-ext';ext.textContent='.ini';open.append(ext);row.append(open);
+    const del=document.createElement('button');del.type='button';del.className='btn-del';del.textContent='Delete';del.setAttribute('aria-label','Delete '+f);del.title='Delete '+f;del.onclick=()=>openDelModal(f);row.append(del);
+    el.append(row);
+  });
 }
 async function openFile(name) {
   current = await api('GET','/files/'+name);
@@ -609,7 +772,7 @@ async function openFile(name) {
 }
 function showEdTab(t) {
   edTab=t;
-  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['form','raw'][i]===t));
+  document.querySelectorAll('.tab').forEach((el,i)=>{const active=['form','raw'][i]===t;el.classList.toggle('active',active);el.setAttribute('aria-selected',active?'true':'false');});
   document.getElementById('tab-form').style.display=t==='form'?'':'none';
   document.getElementById('tab-raw').style.display=t==='raw'?'flex':'none';
   if(t==='raw') syncRaw(); else { parseRaw(); renderForm(); }
@@ -628,10 +791,10 @@ function renderForm() {
     (sec.Keys||[]).forEach((kv,ki)=>{
       const m=PMM[kv.Key]; const desc=m?m.Description:(kv.Comment||''); const type=m?m.Type:'text';
       let val='';
-      if(type==='bool'){const c=(kv.Value==='true'||kv.Value==='1')?'checked':'';val='<div class="kv-toggle"><input type="checkbox" '+c+' onchange="current.Sections['+si+'].Keys['+ki+'].Value=this.checked?\'true\':\'false\'"></div>';}
-      else if(type==='number'){const a=(m?'min="'+(m.Min||'')+'" max="'+(m.Max||'')+'" step="'+(m.Step||1)+'"':'');val='<input type="number" value="'+esc(kv.Value)+'" '+a+' oninput="current.Sections['+si+'].Keys['+ki+'].Value=this.value">';}
-      else{val='<input type="text" value="'+esc(kv.Value)+'" oninput="current.Sections['+si+'].Keys['+ki+'].Value=this.value">';}
-      h+='<div class="kv-row"><div class="kv-key-cell"><span class="kv-key">'+esc(kv.Key)+'</span>'+(desc?'<span class="kv-desc">'+esc(desc)+'</span>':'')+'</div><div class="kv-val-cell">'+val+'</div><div class="kv-act"><button class="btn-icon danger" onclick="current.Sections['+si+'].Keys.splice('+ki+',1);renderForm()">✕</button></div></div>';
+      if(type==='bool'){const c=(kv.Value==='true'||kv.Value==='1')?'checked':'';val='<div class="kv-toggle"><input aria-label="'+esc(kv.Key)+'" type="checkbox" '+c+' onchange="current.Sections['+si+'].Keys['+ki+'].Value=this.checked?\'true\':\'false\'"></div>';}
+      else if(type==='number'){const a=(m?'min="'+(m.Min||'')+'" max="'+(m.Max||'')+'" step="'+(m.Step||1)+'"':'');val='<input aria-label="'+esc(kv.Key)+'" type="number" value="'+esc(kv.Value)+'" '+a+' oninput="current.Sections['+si+'].Keys['+ki+'].Value=this.value">';}
+      else{val='<input aria-label="'+esc(kv.Key)+'" type="text" value="'+esc(kv.Value)+'" oninput="current.Sections['+si+'].Keys['+ki+'].Value=this.value">';}
+      h+='<div class="kv-row"><div class="kv-key-cell"><span class="kv-key">'+esc(kv.Key)+'</span>'+(desc?'<span class="kv-desc">'+esc(desc)+'</span>':'')+'</div><div class="kv-val-cell">'+val+'</div><div class="kv-act"><button class="btn-icon danger" aria-label="Remove '+esc(kv.Key)+'" onclick="current.Sections['+si+'].Keys.splice('+ki+',1);renderForm()">✕</button></div></div>';
     });
     h+='</div>';
   });
@@ -643,18 +806,22 @@ function strToIni(t){const ss=[{Name:'',Keys:[]}];let c=ss[0];t.split('\n').forE
 function syncRaw(){document.getElementById('raw-ta').value=iniToStr(current);}
 function parseRaw(){const t=document.getElementById('raw-ta').value;if(t.trim())current.Sections=strToIni(t);}
 async function saveFile(){if(!current)return;if(edTab==='raw')parseRaw();try{await api('PUT','/files/'+current.Name,current);toast('Saved '+current.Name);}catch(e){toast(e.message,true);}}
-function openNewModal(){document.getElementById('new-name').value='';document.getElementById('new-modal').style.display='flex';setTimeout(()=>document.getElementById('new-name').focus(),50);}
+let modalTrigger=null;
+function showModal(id,focusId){modalTrigger=document.activeElement;document.getElementById(id).style.display='flex';setTimeout(()=>document.getElementById(focusId||id).focus(),0);}
+function openNewModal(){document.getElementById('new-name').value='';showModal('new-modal','new-name');}
 document.getElementById('new-modal').addEventListener('click',e=>{if(e.target===document.getElementById('new-modal'))closeModal('new-modal');});
 async function createFile(){const name=document.getElementById('new-name').value.trim();const tmpl=document.getElementById('new-tmpl').value;if(!name){toast('Enter a name',true);return;}try{const r=await api('POST','/files',{name,template:tmpl});closeModal('new-modal');await loadFiles();await openFile(r.name);toast('Created '+r.name);}catch(e){toast(e.message,true);}}
-function openDelModal(n){delTarget=n;document.getElementById('del-name-lbl').textContent=n;document.getElementById('del-modal').style.display='flex';}
+function openDelModal(n){delTarget=n;document.getElementById('del-name-lbl').textContent=n;showModal('del-modal','del-cancel');}
 async function confirmDelete(){if(!delTarget)return;try{await api('DELETE','/files/'+delTarget);closeModal('del-modal');if(current&&current.Name===delTarget){current=null;document.getElementById('empty-state').style.display='';document.getElementById('editor').style.display='none';}await loadFiles();toast('Deleted');}catch(e){toast(e.message,true);}}
-function openKeyModal(si){pendingSec=si;const s=document.getElementById('key-known');s.innerHTML='<option value="">— pick —</option>'+PM.map(p=>'<option value="'+p.Key+'">'+p.Key+' — '+p.Label+'</option>').join('');document.getElementById('key-key').value='';document.getElementById('key-val').value='';document.getElementById('key-modal').style.display='flex';}
+function openKeyModal(si){pendingSec=si;const s=document.getElementById('key-known');s.innerHTML='<option value="">— pick —</option>'+PM.map(p=>'<option value="'+p.Key+'">'+p.Key+' — '+p.Label+'</option>').join('');document.getElementById('key-key').value='';document.getElementById('key-val').value='';showModal('key-modal','key-known');}
 function fillKnown(){const k=document.getElementById('key-known').value;if(!k)return;document.getElementById('key-key').value=k;const m=PMM[k];document.getElementById('key-val').value=m?(m.Type==='bool'?'false':m.Min||''):'';}
 function confirmAddKey(){const k=document.getElementById('key-key').value.trim();const v=document.getElementById('key-val').value.trim();if(!k){toast('Enter a key',true);return;}if(!current.Sections[pendingSec].Keys)current.Sections[pendingSec].Keys=[];current.Sections[pendingSec].Keys.push({Key:k,Value:v,Comment:''});closeModal('key-modal');renderForm();}
-function closeModal(id){document.getElementById(id).style.display='none';}
+function closeModal(id){document.getElementById(id).style.display='none';if(modalTrigger&&modalTrigger.isConnected)modalTrigger.focus();modalTrigger=null;}
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveFile();}
-  if(e.key==='Escape'){['new-modal','del-modal','key-modal','dl-modal'].forEach(id=>closeModal(id));}
+  const activeDialog=document.querySelector('.mo[style*="display: flex"] .mo-box');
+  if(e.key==='Escape'&&activeDialog){const modal=activeDialog.closest('.mo');modal.style.display='none';if(modalTrigger&&modalTrigger.isConnected)modalTrigger.focus();modalTrigger=null;}
+  if(e.key==='Tab'&&activeDialog){const items=[...activeDialog.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden);if(items.length){const first=items[0],last=items[items.length-1];if(!activeDialog.contains(document.activeElement)){e.preventDefault();first.focus();}else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}
   if((e.ctrlKey||e.metaKey)&&e.key==='n'){e.preventDefault();openNewModal();}
 });
 document.getElementById('new-name').addEventListener('keydown',e=>{if(e.key==='Enter')createFile();});
@@ -677,12 +844,23 @@ function renderModels(){
   document.getElementById('mdl-count').textContent=list.length+' of '+allModels.length;
   const body=document.getElementById('models-body');
   if(!list.length){body.innerHTML='<div style="padding:30px;color:var(--text3);text-align:center">'+(allModels.length?'No matches':'No .gguf models found — add directories in Paths tab')+'</div>';return;}
-  const rows=list.map(m=>{
-    const qc=quantClass(m.quant);
-    const ud=!current?'title="Open a config first" style="opacity:.4;cursor:default"':'';
-    return '<tr><td><span class="mdl-name" title="'+esc(m.path)+'">'+esc(m.name)+'</span><span class="mdl-dir">'+esc(m.dir)+'</span></td><td><span class="q-badge '+qc+'">'+esc(m.quant)+'</span></td><td style="text-align:right;color:var(--text2)">'+esc(m.size_human)+'</td><td style="color:var(--text3);font-size:11px">'+esc(m.mod_time)+'</td><td><button class="btn-use" '+ud+' onclick="useModel('+JSON.stringify(m.path)+')">Use in Config</button><button class="btn-copy2" onclick="copyToClip('+JSON.stringify(m.path)+')">⎘</button></td></tr>';
-  }).join('');
-  body.innerHTML='<table class="mdl-table"><thead><tr><th>Model</th><th>Quant</th><th style="text-align:right">Size</th><th>Modified</th><th>Action</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  const table=document.createElement('table');table.className='mdl-table';
+  const thead=document.createElement('thead'),header=document.createElement('tr');
+  ['Model','Quantization','Size','Modified','Actions'].forEach(label=>{const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th);});
+  thead.append(header);table.append(thead);
+  const tbody=document.createElement('tbody');
+  list.forEach(m=>{
+    const row=document.createElement('tr'),nameCell=document.createElement('td');
+    const name=document.createElement('span');name.className='mdl-name';name.title=m.path;name.textContent=m.name;nameCell.append(name);
+    const dir=document.createElement('span');dir.className='mdl-dir';dir.textContent=m.dir;nameCell.append(dir);row.append(nameCell);
+    const quant=document.createElement('td'),badge=document.createElement('span');badge.className='q-badge '+quantClass(m.quant);badge.textContent=m.quant;quant.append(badge);row.append(quant);
+    const size=document.createElement('td');size.textContent=m.size_human;row.append(size);
+    const date=document.createElement('td');date.textContent=m.mod_time;row.append(date);
+    const actions=document.createElement('td'),use=document.createElement('button');use.className='btn-use';use.type='button';use.textContent='Use in Config';use.disabled=!current;use.title=current?'Set this model in the open config':'Open a config first';use.onclick=()=>useModel(m.path);actions.append(use);
+    const copy=document.createElement('button');copy.className='btn-copy2';copy.type='button';copy.textContent='Copy path';copy.setAttribute('aria-label','Copy path for '+m.name);copy.onclick=()=>copyToClip(m.path);actions.append(copy);row.append(actions);
+    tbody.append(row);
+  });
+  table.append(tbody);body.replaceChildren(table);
 }
 function useModel(path){
   if(!current){toast('Open a config file first',true);return;}
@@ -697,7 +875,7 @@ function useModel(path){
 function copyToClip(t){navigator.clipboard.writeText(t).then(()=>toast('Copied')).catch(()=>toast('Copy failed',true));}
 
 // Download
-function openDownloadModal(){document.getElementById('dl-url').value='';document.getElementById('dl-dest').value='';document.getElementById('dl-progress').style.display='none';document.getElementById('dl-modal').style.display='flex';}
+function openDownloadModal(){document.getElementById('dl-url').value='';document.getElementById('dl-dest').value='';document.getElementById('dl-progress').style.display='none';showModal('dl-modal','dl-url');}
 async function startDl(){
   const url=document.getElementById('dl-url').value.trim();
   const dest=document.getElementById('dl-dest').value.trim();
@@ -724,7 +902,16 @@ async function startDl(){
 // ═══════════════════════════════════════════════════════════════════════════════
 // CHAT
 // ═══════════════════════════════════════════════════════════════════════════════
-function clearChat(){chatHistory=[];document.getElementById('chat-messages').innerHTML='';document.getElementById('chat-empty').style.display='';}
+function clearChat(){chatHistory=[];document.getElementById('chat-messages').innerHTML='';document.getElementById('chat-empty').style.display='';clearChatImage();}
+function selectChatImage(input){
+  const f=input.files&&input.files[0];
+  if(!f){clearChatImage();return;}
+  if(!['image/png','image/jpeg','image/webp'].includes(f.type)){toast('Choose a PNG, JPEG, or WebP image',true);input.value='';return;}
+  if(f.size>8*1024*1024){toast('Image must be smaller than 8 MB',true);input.value='';return;}
+  selectedChatImage=f;document.getElementById('chat-image-name').textContent=f.name+' ('+formatBytes(f.size)+')';document.getElementById('chat-image-clear').hidden=false;
+}
+function clearChatImage(){selectedChatImage=null;document.getElementById('chat-image').value='';document.getElementById('chat-image-name').textContent='';document.getElementById('chat-image-clear').hidden=true;}
+function fileDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Could not read image'));r.readAsDataURL(file);});}
 function appendMsg(role,content,cls){
   document.getElementById('chat-empty').style.display='none';
   const el=document.createElement('div');
@@ -742,24 +929,31 @@ async function sendChat(){
   if(chatStreaming)return;
   const inp=document.getElementById('chat-input');
   const txt=inp.value.trim();
-  if(!txt)return;
+  if(!txt&&!selectedChatImage)return;
+  if(selectedChatImage&&routerMode){const selected=routerModels.find(m=>m.id===document.getElementById('chat-model').value);if(!selected||(selected.architecture?.input_modalities||[]).indexOf('image')<0){toast('Choose a loaded image-capable model for image chat',true);return;}}
   inp.value='';
   document.getElementById('btn-send').disabled=true;
   chatStreaming=true;
 
   const sys=document.getElementById('chat-system').value.trim();
   if(chatHistory.length===0&&sys){chatHistory.push({role:'system',content:sys});}
-  chatHistory.push({role:'user',content:txt});
-  appendMsg('user',txt);
+  let userContent=txt;
+  if(selectedChatImage){
+    try{userContent=[{type:'text',text:txt},{type:'image_url',image_url:{url:await fileDataURL(selectedChatImage)}}];}
+    catch(e){toast(e.message,true);chatStreaming=false;document.getElementById('btn-send').disabled=false;return;}
+  }
+  chatHistory.push({role:'user',content:userContent});
+  appendMsg('user',txt+(selectedChatImage?'\n[Image attached: '+selectedChatImage.name+']':''));
+  clearChatImage();
 
   const assistantEl=appendMsg('assistant','');
   let thinkEl=null;
   let buf='',thinkBuf='';
 
   try{
-    const port=document.getElementById('chat-port').value||'8080';
     const resp=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:chatHistory,stream:true})});
+      body:JSON.stringify({messages:chatHistory,stream:true,model:document.getElementById('chat-model').value,port:document.getElementById('chat-port').value})});
+    if(!resp.ok){const err=await resp.json().catch(()=>({}));throw new Error(err.error||'Chat request failed ('+resp.status+')');}
     const reader=resp.body.getReader();const decoder=new TextDecoder();
     while(true){
       const{done,value}=await reader.read();
@@ -787,6 +981,7 @@ async function sendChat(){
   chatStreaming=false;
   document.getElementById('btn-send').disabled=false;
   document.getElementById('chat-input').focus();
+  document.getElementById('chat-announcer').textContent=buf?'Assistant response complete.':'Chat request ended without a text response.';
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -796,13 +991,20 @@ async function pollServerStatus(){
   try{
     const st=await api('GET','/server/status');
     srvRunning=st.running;
+    routerMode=!!(st.running&&st.router);
+    document.getElementById('s-mode').textContent=routerMode?'Multi-model router':'Single model';
+    const modelSel=document.getElementById('chat-model');
+    modelSel.hidden=!routerMode;
+    modelSel.previousElementSibling.hidden=!routerMode;
+    if(st.running)document.getElementById('srv-router').checked=routerMode;
+    toggleRouterOptions();
     const dot=document.getElementById('srv-dot');
     const info=document.getElementById('srv-info');
     const btnS=document.getElementById('btn-srv-stop');
     const btnSt=document.getElementById('btn-srv-start');
     if(st.running){
       dot.className='srv-dot dot-run';
-      info.innerHTML='llama-server: <b>RUNNING</b>  PID '+st.pid+'  port '+st.port+'  model '+st.model_name+'  uptime '+st.uptime;
+      info.textContent='llama-server: RUNNING  PID '+st.pid+'  port '+st.port+'  model '+(st.model_name||'router')+'  uptime '+st.uptime;
       document.getElementById('s-state').textContent='RUNNING';document.getElementById('s-state').className='status-val run';
       document.getElementById('s-pid').textContent=st.pid;
       document.getElementById('s-port').textContent=st.port;
@@ -820,6 +1022,77 @@ async function pollServerStatus(){
     }
   }catch(_){}
 }
+async function refreshModelShareStatus(){
+  const note=document.getElementById('model-share-status'),dirSel=document.getElementById('model-share-directory'),addrSel=document.getElementById('model-share-address'),port=document.getElementById('model-share-port');
+  try{
+    const st=await api('GET','/share/status');
+    const oldDir=dirSel.value,oldAddr=addrSel.value;
+    dirSel.replaceChildren();
+    (st.directories||[]).forEach(d=>dirSel.add(new Option(d.path+' ('+d.models+' model'+(d.models===1?'':'s')+')',d.path)));
+    if((st.directories||[]).some(d=>d.path===oldDir))dirSel.value=oldDir;else if(st.directory)dirSel.value=st.directory;
+    addrSel.replaceChildren();
+    (st.addresses||[]).forEach(a=>addrSel.add(new Option(a.label,a.address)));
+    if((st.addresses||[]).some(a=>a.address===oldAddr))addrSel.value=oldAddr;else if(st.address)addrSel.value=st.address;
+    const running=!!st.running;
+    dirSel.disabled=addrSel.disabled=port.disabled=running;
+    document.getElementById('btn-model-share-start').hidden=running;
+    document.getElementById('btn-model-share-stop').hidden=!running;
+    document.getElementById('btn-model-share-start').disabled=running||!st.directories?.length||!st.addresses?.length;
+    if(running){
+      note.textContent='Sharing is on · read-only · local network '+st.prefix;
+      document.getElementById('model-share-details').textContent=(st.active_downloads||0)+' active download'+(st.active_downloads===1?'':'s')+' · resume supported for interrupted downloads.';
+      const link=document.getElementById('model-share-url');link.href=st.url;link.textContent=st.url;link.hidden=false;
+      port.value=st.port;port.dataset.edited='';
+    }else{
+      note.textContent=st.directories?.length?(st.addresses?.length?'Sharing is off.':'No private network address was found.'):'No model folders with discovered GGUF files were found.';
+      document.getElementById('model-share-details').textContent='';
+      document.getElementById('model-share-url').hidden=true;
+      if(!port.dataset.edited&&st.port)port.value=st.port;
+    }
+  }catch(e){note.textContent='Share status unavailable: '+e.message;}
+}
+async function startModelShare(){
+  const directory=document.getElementById('model-share-directory').value;
+  const address=document.getElementById('model-share-address').value;
+  const port=Number(document.getElementById('model-share-port').value);
+  if(!directory||!address||!Number.isInteger(port)){toast('Choose a model folder, LAN address, and valid port.',true);return;}
+  if(!confirm('Anyone on this LAN subnet can browse and download files from this folder without signing in. Start the read-only share?'))return;
+  try{await api('POST','/share/start',{directory,address,port});await refreshModelShareStatus();toast('Read-only model share started.');}
+  catch(e){toast(e.message,true);}
+}
+async function stopModelShare(){
+  try{await api('POST','/share/stop',{});await refreshModelShareStatus();toast('Model sharing stopped.');}
+  catch(e){toast(e.message,true);}
+}
+function gpuFanModeChanged(){
+  const mode=document.getElementById('gpu-fan-mode').value;
+  document.getElementById('gpu-fan-custom-row').hidden=mode!=='custom';
+  document.getElementById('gpu-fan-target-row').hidden=mode!=='target';
+  document.getElementById('btn-gpu-fan-apply').textContent=mode==='target'?'Start temperature control':mode==='automatic'?'Return to automatic':'Apply fan mode';
+}
+async function refreshGPUFanStatus(){
+  const el=document.getElementById('gpu-fan-status');
+  try{
+    const f=await api('GET','/fan/status');
+    if(!f.detected){el.textContent=f.message||'RX 570 fan sensors were not found.';document.getElementById('btn-gpu-fan-apply').disabled=true;document.getElementById('btn-gpu-fan-auto').disabled=true;return;}
+    document.getElementById('btn-gpu-fan-apply').disabled=false;document.getElementById('btn-gpu-fan-auto').disabled=false;
+    const parts=[f.device];if(f.temperature_c!=null)parts.push(f.temperature_c.toFixed(1)+' °C');if(f.fan_rpm!=null)parts.push(f.fan_rpm+' RPM');if(f.pwm_percent!=null)parts.push(f.pwm_percent+'% PWM');parts.push(f.control);
+    el.textContent=parts.join(' · ')+(f.message?' · '+f.message:'');
+  }catch(e){el.textContent='Fan status unavailable: '+e.message;}
+}
+async function setGPUFanMode(mode){
+  await sendGPUFanControl({mode});
+}
+async function applyGPUFanMode(){
+  const mode=document.getElementById('gpu-fan-mode').value,req={mode};
+  if(mode==='custom')req.pwm=Number(document.getElementById('gpu-fan-custom').value);
+  if(mode==='target')req.target_c=Number(document.getElementById('gpu-fan-target').value);
+  await sendGPUFanControl(req);
+}
+async function sendGPUFanControl(req){
+  try{await api('POST','/fan/control',req);await refreshGPUFanStatus();toast(req.mode==='automatic'?'GPU fan returned to automatic control.':'GPU fan setting applied.');}
+  catch(e){toast(e.message,true);await refreshGPUFanStatus();}
+}
 async function pollArcStatus(){
   try{
     const a=await api('GET','/arc/status');
@@ -835,13 +1108,114 @@ async function populateSrvConfigSel(){
   sel.innerHTML='<option value="">— none —</option>';
   try{const fs=await api('GET','/files');fs.forEach(f=>{const opt=document.createElement('option');opt.value=f;opt.textContent=f;sel.appendChild(opt);});}catch(_){}
 }
+async function populateServerBinaries(){
+  const sel=document.getElementById('srv-binary'),help=document.getElementById('srv-binary-help');
+  const old=sel.value;
+  try{
+    const [all,state]=await Promise.all([api('GET','/binaries'),api('GET','/state')]);
+    const bins=(all||[]).filter(bin=>bin.name==='llama-server');
+    sel.replaceChildren(new Option('Automatic (first found)',''));
+    bins.forEach(bin=>sel.add(new Option(bin.path,bin.path)));
+    if(state.binary&&!bins.some(bin=>bin.path===state.binary))sel.add(new Option(state.binary+' (saved selection)',state.binary));
+    const selected=old||state.binary||'';
+    if([...sel.options].some(option=>option.value===selected))sel.value=selected;
+    help.textContent=bins.length+' llama-server build(s) found. Add a build/bin directory in Paths if the backend you need is missing.';
+  }catch(e){help.textContent=e.message;}
+}
+async function changeServerBinary(binary){
+  try{await api('PUT','/state',{binary});await refreshServerDevices();}
+  catch(e){toast(e.message,true);}
+}
+async function refreshServerDevices(){
+  const sel=document.getElementById('srv-device'),help=document.getElementById('srv-device-help');
+  const old=sel.value;help.textContent='Checking the selected llama-server…';
+  try{
+    const result=await api('GET','/server/devices');
+    sel.replaceChildren(new Option('Automatic (llama.cpp)',''));
+    (result.devices||[]).forEach(device=>sel.add(new Option(device.name+(device.details?' — '+device.details:''),device.name)));
+    if([...sel.options].some(option=>option.value===old))sel.value=old;
+    help.textContent=result.devices?.length?'Found '+result.devices.length+' device(s) in '+result.binary:'No accelerator devices were reported by '+result.binary+'. Check that this binary was built with the backend you need.';
+    if(result.message)help.textContent+=' '+result.message;
+  }catch(e){help.textContent=e.message;}
+}
+async function refreshDraftModelOptions(){
+  const list=document.getElementById('srv-draft-options');
+  try{
+    const models=await api('GET','/models');
+    list.replaceChildren();
+    (models||[]).forEach(model=>{const option=document.createElement('option');option.value=model.path;option.label=model.name;list.append(option);});
+  }catch(_){}
+}
 async function startServer(){
   const model=document.getElementById('srv-model').value.trim();
   const config=document.getElementById('srv-config').value;
   const port=document.getElementById('srv-port').value||'8080';
   const extra=document.getElementById('srv-extra').value.trim();
-  try{await api('POST','/server/start',{model,config,port,extra});toast('Server started');pollServerStatus();refreshSrvLog();}
+  const router=document.getElementById('srv-router').checked;
+  const models_dir=document.getElementById('srv-models-dir').value.trim();
+  const binary=document.getElementById('srv-binary').value;
+  const host=document.getElementById('srv-host').value;
+  const device=document.getElementById('srv-device').value;
+  const gpu_layers=document.getElementById('srv-gpu-layers').value.trim();
+  const context_size=document.getElementById('srv-ctx-size').value.trim();
+  const batch_size=document.getElementById('srv-batch-size').value.trim();
+  const flash_attn=document.getElementById('srv-flash-attn').value;
+  const jinja=document.getElementById('srv-jinja').checked;
+  const draft_model=router?'':document.getElementById('srv-draft-model').value.trim();
+  const spec_type=document.getElementById('srv-spec-type').value;
+  const draft_max=document.getElementById('srv-draft-max').value.trim();
+  try{await api('POST','/server/start',{model,config,port,extra,router,models_dir,binary,host,device,gpu_layers,context_size,batch_size,flash_attn,jinja,draft_model,spec_type,draft_max});toast(router?'Router started':'Server started');pollServerStatus();refreshSrvLog();if(router)setTimeout(loadRouterModels,1200);}
   catch(e){toast(e.message,true);}
+}
+function toggleRouterOptions(){
+  const enabled=document.getElementById('srv-router').checked;
+  document.getElementById('router-dir-row').hidden=!enabled;
+  document.getElementById('srv-model').disabled=enabled;
+  document.getElementById('srv-router-controls-note').hidden=!enabled;
+  ['srv-draft-model','srv-spec-type','srv-draft-max'].forEach(id=>document.getElementById(id).disabled=enabled);
+  const note=document.getElementById('srv-draft-model').nextElementSibling;
+  if(note)note.textContent=enabled?'Router mode shares one draft configuration across every model, so per-model speculative decoding is disabled here. Use single-model mode for a target/draft pair.':'For a Qwen4 DFlash draft, choose DFlash below and use the matching Qwen4 target model.';
+}
+function formatBytes(n){if(!Number.isFinite(n)||n<=0)return '';const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++;}return n.toFixed(i?1:0)+' '+u[i];}
+async function loadRouterModels(){
+  const list=document.getElementById('router-model-list');
+  const note=document.getElementById('router-note');
+  list.textContent='Checking llama.cpp router…';note.textContent='';
+  try{
+    const result=await api('GET','/router/models?reload=1');
+    const models=Array.isArray(result)?result:(result.data||[]);
+    routerModels=models;
+    const sel=document.getElementById('chat-model');
+    const old=sel.value;sel.replaceChildren(new Option('Choose a model',''));
+    models.forEach(m=>{const opt=new Option(m.id||m.name||'Unnamed model',m.id||m.name||'');if(m.status?.value==='loaded'||m.status?.value==='sleeping')sel.add(opt);});
+    if([...sel.options].some(o=>o.value===old))sel.value=old;
+    list.replaceChildren();
+    if(!models.length){list.textContent='No router models found. Check the router model directory and refresh.';return;}
+    for(const m of models){
+      const id=m.id||m.name||'Unnamed model', status=m.status?.value||'unknown';
+      const row=document.createElement('div');row.className='path-row';
+      const details=document.createElement('div');details.style.flex='1';
+      const title=document.createElement('strong');title.textContent=id;details.append(title);
+      const meta=document.createElement('div');meta.className='hint';
+      const modalities=m.architecture?.input_modalities||[];
+      let memory='';const devs=m.memory?.min?.devices||[];
+      if(devs.length)memory=' · estimated minimum '+devs.map(d=>d.name+': '+formatBytes(d.model||0)).join(', ');
+      meta.textContent='Status: '+status+(modalities.length?' · accepts '+modalities.join(', '):'')+memory;details.append(meta);
+      row.append(details);
+      if(status==='loaded'||status==='sleeping'){
+        const b=document.createElement('button');b.className='btn-secondary';b.type='button';b.textContent='Unload';b.setAttribute('aria-label','Unload '+id);b.onclick=()=>changeRouterModel(id,'unload');row.append(b);
+      }else if(status==='unloaded'||status==='incomplete'){
+        const b=document.createElement('button');b.className='btn-primary';b.type='button';b.textContent='Load';b.setAttribute('aria-label','Load '+id);b.onclick=()=>changeRouterModel(id,'load');row.append(b);
+      }
+      list.append(row);
+    }
+    note.textContent=models.length+' model'+(models.length===1?'':'s');
+  }catch(e){list.textContent=e.message;note.textContent='Router model list unavailable';}
+}
+async function changeRouterModel(id,action){
+  const note=document.getElementById('router-note');note.textContent=(action==='load'?'Loading ':'Unloading ')+id+'…';
+  try{await api('POST','/router/'+action,{model:id});await loadRouterModels();if(action==='load')document.getElementById('chat-model').value=id;}
+  catch(e){note.textContent=e.message;}
 }
 async function stopServer(){try{await api('POST','/server/stop',{});toast('Server stopped');pollServerStatus();}catch(e){toast(e.message,true);}}
 async function refreshSrvLog(){
@@ -857,7 +1231,8 @@ async function launchServerWithConfig(){
   if(edTab==='raw')parseRaw();
   try{await api('PUT','/files/'+current.Name,current);}catch(_){}
   const gs=await api('GET','/state').catch(()=>({}));
-  try{await api('POST','/server/start',{config:current.Name,model:gs.model||'',port:gs.port||'8080'});toast('Server started with '+current.Name);pollServerStatus();}
+  const options={binary:document.getElementById('srv-binary').value,host:document.getElementById('srv-host').value,device:document.getElementById('srv-device').value,gpu_layers:document.getElementById('srv-gpu-layers').value.trim(),context_size:document.getElementById('srv-ctx-size').value.trim(),batch_size:document.getElementById('srv-batch-size').value.trim(),flash_attn:document.getElementById('srv-flash-attn').value,jinja:document.getElementById('srv-jinja').checked,draft_model:document.getElementById('srv-draft-model').value.trim(),spec_type:document.getElementById('srv-spec-type').value,draft_max:document.getElementById('srv-draft-max').value.trim()};
+  try{await api('POST','/server/start',{...options,config:current.Name,model:gs.model||'',port:gs.port||'8080'});toast('Server started with '+current.Name);pollServerStatus();}
   catch(e){toast(e.message,true);}
 }
 
@@ -969,7 +1344,7 @@ function renderPathLists(){
 }
 function renderPathList(id,dirs,type){
   const el=document.getElementById(id);
-  el.innerHTML=dirs.map((d,i)=>'<div class="path-row"><span class="path-dot"></span><span class="path-txt">'+esc(d)+'</span><button class="btn-rm" onclick="removePath(\''+type+'\','+i+')">✕</button></div>').join('');
+  el.innerHTML=dirs.map((d,i)=>'<div class="path-row"><span class="path-dot"></span><span class="path-txt">'+esc(d)+'</span><button class="btn-rm" aria-label="Remove directory '+esc(d)+'" title="Remove '+esc(d)+'" onclick="removePath(\''+type+'\','+i+')">✕</button></div>').join('');
   if(!dirs.length) el.innerHTML='<div style="color:var(--text3);font-size:11px;padding:5px 0">None configured.</div>';
 }
 function addPathDir(type){
